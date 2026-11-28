@@ -56,7 +56,8 @@ function narration(lines) {
 /** @param {any} d */
 function render(d) {
   const p = d.page;
-  const date = new Date(d.session.createdAt).toLocaleDateString('de-AT', { day: 'numeric', month: 'long', year: 'numeric' });
+  // Datum fest aus nachseite.json ("date"), sonst das Datum, an dem der Abend angelegt wurde
+  const date = p.date || new Date(d.session.createdAt).toLocaleDateString('de-AT', { day: 'numeric', month: 'long', year: 'numeric' });
   const bank = p.donation.bank || {};
   const menu = p.menu || {};
   document.title = `${p.title} · ${date}`;
@@ -73,14 +74,15 @@ function render(d) {
       <dl>
         <dt>Empfänger</dt><dd>${esc(bank.recipient)}</dd>
         <dt>IBAN</dt><dd>${esc(bank.iban)}${d.donationQr ? ' <button class="copy" type="button" data-copy="iban">kopieren</button>' : ''}</dd>
-        <dt>BIC</dt><dd>${esc(bank.bic)}</dd>
         <dt>Verwendung</dt><dd>${esc(String(bank.reference || '').replace('{session}', d.session.id))}</dd>
       </dl>
       ${p.donation.link ? `<p><a class="pay" href="${esc(p.donation.link)}" rel="noopener">BEITRAG ÜBERWEISEN</a></p>` : ''}
       <p class="meta">${esc(p.donation.cash)}</p>
     </section>
 
-    <div class="later">
+    ${p.tourVideo ? `<section class="tour"><video src="${esc(url(p.tourVideo))}" muted loop playsinline autoplay preload="auto" aria-label="Trailer NACHGESCHMACK"></video><button class="sound" type="button">TON AN</button></section>` : ''}
+
+    ${p.showStories === false ? '' : `<div class="later">
       <h2>${esc(p.storiesHeading)}</h2>
       ${d.stories.map(tableBlock).join('')}
 
@@ -94,11 +96,18 @@ function render(d) {
       </section>
 
       <p class="thanks">${esc(p.thanks)}</p>
-    </div>`;
+    </div>`}`;
   const copy = main.querySelector('.copy');
   if (copy) copy.addEventListener('click', () => {
     navigator.clipboard?.writeText(String(bank.iban).replace(/\s+/g, '')).then(() => { copy.textContent = 'kopiert'; }).catch(() => {});
   });
+  // Video unten: startet stumm (Handys erlauben nur so Autoplay), Antippen schaltet den Ton ein und aus
+  const tv = /** @type {HTMLVideoElement | null} */ (main.querySelector('.tour video'));
+  const sb = main.querySelector('.tour .sound');
+  if (tv && sb) {
+    const toggle = () => { tv.muted = !tv.muted; if (!tv.muted) tv.play().catch(() => {}); sb.textContent = tv.muted ? 'TON AN' : 'TON AUS'; };
+    tv.addEventListener('click', toggle); sb.addEventListener('click', toggle);
+  }
   playWhenVisible();
   startHero(d);
 }
