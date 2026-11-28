@@ -1,0 +1,29 @@
+/* NACHGESCHMACK: gemeinsame Grundgestaltung. Schwarz weiss, Arial. */
+:root {
+  --bg: #000;
+  --fg: #f2f2f2;
+  --dim: #8a8a8a;
+  --line: #2c2c2c;
+  --soft: #141414;
+  --font: Arial, "Liberation Sans", "Helvetica Neue", Helvetica, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); }
+body { -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font-family: var(--font); font-size: inherit; color: inherit; }
+button {
+  background: var(--fg); color: var(--bg); border: 0; border-radius: 0;
+  padding: 18px 28px; letter-spacing: .12em; text-transform: uppercase; font-weight: bold;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+button.ghost { background: transparent; color: var(--fg); border: 1px solid var(--fg); }
+button:disabled { opacity: .35; cursor: default; }
+.label { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+.conn { font-size: 11px; letter-spacing: .18em; color: var(--dim); display: inline-flex; align-items: center; gap: 8px; }
+.conn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #666; display: inline-block; }
+.conn[data-status="online"]::before { background: #fff; }
+.conn[data-status="offline"]::before { background: transparent; border: 1px solid #fff; animation: blink 1s steps(2) infinite; }
+.conn[data-status="offline"] { color: #fff; }
+@keyframes blink { 50% { opacity: 0; } }
+.loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; letter-spacing: .3em; font-size: 13px; color: var(--dim); background: var(--bg); z-index: 50; }
+.hidden { display: none !important; }
