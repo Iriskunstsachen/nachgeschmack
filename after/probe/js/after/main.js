@@ -13,6 +13,10 @@
 import { esc } from '../core/util.js';
 
 const main = /** @type {HTMLElement} */ (document.getElementById('main'));
+/** Lautsprecher-Symbole fuer den Ton des Trailers (durchgestrichen = stumm) */
+const SPK = '<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" stroke="none"/>';
+const ICON_OFF = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${SPK}<path d="M16 9l5 6M21 9l-5 6"/></svg>`;
+const ICON_ON = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${SPK}<path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>`;
 const id = location.pathname.split('/').filter(Boolean).pop() || '';
 /** Pfade: im statischen Export liegen die Dateien neben der Seite (ohne fuehrenden Schrägstrich) */
 const base = /** @type {any} */ (window).NG_AFTER_DATA ? '' : '/';
@@ -80,7 +84,7 @@ function render(d) {
       <p class="meta">${esc(p.donation.cash)}</p>
     </section>
 
-    ${p.tourVideo ? `<section class="tour"><video src="${esc(url(p.tourVideo))}" muted loop playsinline autoplay preload="auto" aria-label="Trailer NACHGESCHMACK"></video><button class="sound" type="button">TON AN</button></section>` : ''}
+    ${p.tourVideo ? `<section class="tour"><video src="${esc(url(p.tourVideo))}" muted loop playsinline autoplay preload="auto" aria-label="Trailer NACHGESCHMACK"></video><button class="sound" type="button" aria-label="Ton an">${ICON_OFF}</button></section>` : ''}
 
     ${p.showStories === false ? '' : `<div class="later">
       <h2>${esc(p.storiesHeading)}</h2>
@@ -105,7 +109,7 @@ function render(d) {
   const tv = /** @type {HTMLVideoElement | null} */ (main.querySelector('.tour video'));
   const sb = main.querySelector('.tour .sound');
   if (tv && sb) {
-    const toggle = () => { tv.muted = !tv.muted; if (!tv.muted) tv.play().catch(() => {}); sb.textContent = tv.muted ? 'TON AN' : 'TON AUS'; };
+    const toggle = () => { tv.muted = !tv.muted; if (!tv.muted) tv.play().catch(() => {}); sb.innerHTML = tv.muted ? ICON_OFF : ICON_ON; sb.setAttribute('aria-label', tv.muted ? 'Ton an' : 'Ton aus'); };
     tv.addEventListener('click', toggle); sb.addEventListener('click', toggle);
   }
   playWhenVisible();
